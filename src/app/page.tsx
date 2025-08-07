@@ -14,6 +14,7 @@ import {
   Utensils,
   HeartPulse,
 } from "lucide-react";
+import { format } from "date-fns";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell } from "recharts";
 
 import type { Expense } from "@/lib/types";
@@ -354,7 +355,7 @@ export default function HomePage() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {expense.date.toLocaleDateString()}
+                          {format(expense.date, "PPP")}
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
