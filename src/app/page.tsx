@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -13,6 +14,7 @@ import {
   Utensils,
   HeartPulse,
 } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell } from "recharts";
 
 import type { Expense } from "@/lib/types";
 import { CATEGORIES } from "@/lib/constants";
@@ -51,11 +53,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ExpenseForm, type ExpenseFormValues } from "@/components/expense-form";
-import { Header } from "@/components/header";
 import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/app-layout";
 import { useSettings } from "@/contexts/settings-context";
-
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
 const mockExpenses: Expense[] = [
   {
@@ -63,14 +64,14 @@ const mockExpenses: Expense[] = [
     name: "Groceries",
     amount: 75.5,
     category: "food",
-    date: new Date(2024, 6, 20),
+    date: new Date(),
   },
   {
     id: "2",
     name: "Gasoline",
     amount: 40.0,
     category: "transport",
-    date: new Date(2024, 6, 19),
+    date: new Date(),
   },
   {
     id: "3",
@@ -79,7 +80,31 @@ const mockExpenses: Expense[] = [
     category: "entertainment",
     date: new Date(2024, 6, 18),
   },
+  {
+    id: "4",
+    name: "Rent",
+    amount: 800.0,
+    category: "housing",
+    date: new Date(2024, 6, 1),
+  },
+  {
+    id: "5",
+    name: "New shoes",
+    amount: 120.0,
+    category: "shopping",
+    date: new Date(2024, 6, 15),
+  },
+   {
+    id: "6",
+    name: "Pharmacy",
+    amount: 25.0,
+    category: "health",
+    date: new Date(2024, 6, 10),
+  },
 ];
+
+const CHART_COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2"];
+
 
 export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>(mockExpenses);
@@ -87,10 +112,42 @@ export default function HomePage() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const { settings } = useSettings();
 
-  const sortedExpenses = useMemo(
-    () => expenses.sort((a, b) => b.date.getTime() - a.date.getTime()),
-    [expenses]
-  );
+  const {
+    sortedExpenses,
+    totalMonthlyExpense,
+    expensesByCategory,
+    expensesByCategoryChartData
+  } = useMemo(() => {
+    const sorted = [...expenses].sort((a, b) => b.date.getTime() - a.date.getTime());
+    
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+
+    const monthlyTotal = sorted
+      .filter(exp => exp.date.getMonth() === currentMonth && exp.date.getFullYear() === currentYear)
+      .reduce((sum, exp) => sum + exp.amount, 0);
+
+    const byCategory = sorted.reduce((acc, expense) => {
+      const category = expense.category;
+      if (!acc[category]) {
+        acc[category] = 0;
+      }
+      acc[category] += expense.amount;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    const chartData = Object.entries(byCategory).map(([category, amount]) => ({
+        name: CATEGORIES.find(c => c.value === category)?.label || 'Other',
+        value: amount
+    }));
+
+    return {
+      sortedExpenses: sorted,
+      totalMonthlyExpense: monthlyTotal,
+      expensesByCategory: byCategory,
+      expensesByCategoryChartData: chartData
+    };
+  }, [expenses]);
 
   const handleAddClick = () => {
     setEditingExpense(null);
@@ -136,7 +193,67 @@ export default function HomePage() {
 
   return (
     <AppLayout>
-      <main className="container mx-auto p-4 md:p-8">
+      <main className="container mx-auto p-4 md:p-8 space-y-8">
+        {/* Dashboard Summary */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Monthly Expense</CardTitle>
+              <span className="text-muted-foreground">$</span>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{formatCurrency(totalMonthlyExpense)}</div>
+              <p className="text-xs text-muted-foreground">Expenses for the current month</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts */}
+        <div className="grid gap-8 md:grid-cols-2">
+            <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+                <CardHeader>
+                    <CardTitle>Expenses by Category</CardTitle>
+                    <CardDescription>Bar chart showing spending per category.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ChartContainer config={{}} className="h-[250px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={expensesByCategoryChartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                                <XAxis dataKey="name" tickLine={false} axisLine={false} />
+                                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `${formatCurrency(value as number).split('.')[0]}`} />
+                                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                                <Bar dataKey="value" fill="var(--color-primary)" radius={4} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
+                </CardContent>
+            </Card>
+             <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+                <CardHeader>
+                    <CardTitle>Category Breakdown</CardTitle>
+                    <CardDescription>Pie chart of expense distribution.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ChartContainer config={{}} className="h-[250px] w-full">
+                         <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie data={expensesByCategoryChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
+                                {
+                                    expensesByCategoryChartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                                    ))
+                                }
+                                </Pie>
+                                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
+                </CardContent>
+            </Card>
+        </div>
+
+
+        {/* Expenses Table */}
         <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -251,3 +368,5 @@ export default function HomePage() {
     </AppLayout>
   );
 }
+
+    
