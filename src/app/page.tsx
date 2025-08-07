@@ -115,7 +115,7 @@ export default function HomePage() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const { settings } = useSettings();
   const [nameFilter, setNameFilter] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
 
   const {
@@ -132,7 +132,7 @@ export default function HomePage() {
       );
     }
 
-    if (categoryFilter) {
+    if (categoryFilter && categoryFilter !== "all") {
       filteredExpenses = filteredExpenses.filter(expense =>
         expense.category === categoryFilter
       );
@@ -318,7 +318,7 @@ export default function HomePage() {
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all">All Categories</SelectItem>
                   {CATEGORIES.map((cat) => (
                     <SelectItem key={cat.value} value={cat.value}>
                       {cat.label}
