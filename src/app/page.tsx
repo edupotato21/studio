@@ -57,6 +57,8 @@ import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/app-layout";
 import { useSettings } from "@/contexts/settings-context";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const mockExpenses: Expense[] = [
   {
@@ -111,6 +113,9 @@ export default function HomePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const { settings } = useSettings();
+  const [nameFilter, setNameFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+
 
   const {
     sortedExpenses,
@@ -118,16 +123,30 @@ export default function HomePage() {
     expensesByCategory,
     expensesByCategoryChartData
   } = useMemo(() => {
-    const sorted = [...expenses].sort((a, b) => b.date.getTime() - a.date.getTime());
+    let filteredExpenses = [...expenses];
+
+    if (nameFilter) {
+      filteredExpenses = filteredExpenses.filter(expense =>
+        expense.name.toLowerCase().includes(nameFilter.toLowerCase())
+      );
+    }
+
+    if (categoryFilter) {
+      filteredExpenses = filteredExpenses.filter(expense =>
+        expense.category === categoryFilter
+      );
+    }
+    
+    const sorted = filteredExpenses.sort((a, b) => b.date.getTime() - a.date.getTime());
     
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
 
-    const monthlyTotal = sorted
+    const monthlyTotal = [...expenses]
       .filter(exp => exp.date.getMonth() === currentMonth && exp.date.getFullYear() === currentYear)
       .reduce((sum, exp) => sum + exp.amount, 0);
 
-    const byCategory = sorted.reduce((acc, expense) => {
+    const byCategory = [...expenses].reduce((acc, expense) => {
       const category = expense.category;
       if (!acc[category]) {
         acc[category] = 0;
@@ -147,7 +166,7 @@ export default function HomePage() {
       expensesByCategory: byCategory,
       expensesByCategoryChartData: chartData
     };
-  }, [expenses]);
+  }, [expenses, nameFilter, categoryFilter]);
 
   const handleAddClick = () => {
     setEditingExpense(null);
@@ -286,6 +305,27 @@ export default function HomePage() {
             </Dialog>
           </CardHeader>
           <CardContent>
+            <div className="flex items-center gap-4 mb-4">
+              <Input
+                placeholder="Filter by name..."
+                value={nameFilter}
+                onChange={(e) => setNameFilter(e.target.value)}
+                className="max-w-sm"
+              />
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Categories</SelectItem>
+                  {CATEGORIES.map((cat) => (
+                    <SelectItem key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             {sortedExpenses.length > 0 ? (
               <Table>
                 <TableHeader>
@@ -359,7 +399,7 @@ export default function HomePage() {
               </Table>
             ) : (
               <div className="text-center py-16">
-                <p className="text-muted-foreground mb-4">No expenses yet. Add your first one!</p>
+                <p className="text-muted-foreground mb-4">No expenses match your filters.</p>
               </div>
             )}
           </CardContent>
@@ -368,5 +408,3 @@ export default function HomePage() {
     </AppLayout>
   );
 }
-
-    
