@@ -1,13 +1,16 @@
+import Link from "next/link";
 import { PiggyBank } from "lucide-react";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export function Header() {
   return (
-    <header className="py-6 px-4 md:px-8">
-      <div className="container mx-auto flex items-center gap-3">
-        <PiggyBank className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">
-          YoAhorro
-        </h1>
+    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+      <Link href="/" className="flex items-center gap-2 font-semibold">
+        <PiggyBank className="h-6 w-6 text-primary" />
+        <span className="text-lg font-bold text-primary">YoAhorro</span>
+      </Link>
+      <div className="ml-auto flex items-center gap-4">
+        <SidebarTrigger className="md:hidden" />
       </div>
     </header>
   );

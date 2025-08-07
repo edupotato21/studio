@@ -53,6 +53,9 @@ import {
 import { ExpenseForm, type ExpenseFormValues } from "@/components/expense-form";
 import { Header } from "@/components/header";
 import { Badge } from "@/components/ui/badge";
+import { AppLayout } from "@/components/app-layout";
+import { useSettings } from "@/contexts/settings-context";
+
 
 const mockExpenses: Expense[] = [
   {
@@ -82,6 +85,7 @@ export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>(mockExpenses);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const { settings } = useSettings();
 
   const sortedExpenses = useMemo(
     () => expenses.sort((a, b) => b.date.getTime() - a.date.getTime()),
@@ -126,13 +130,12 @@ export default function HomePage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: "USD",
+      currency: settings.currency,
     }).format(amount);
   };
 
   return (
-    <div className="min-h-screen w-full bg-background font-body text-foreground">
-      <Header />
+    <AppLayout>
       <main className="container mx-auto p-4 md:p-8">
         <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between">
@@ -245,6 +248,6 @@ export default function HomePage() {
           </CardContent>
         </Card>
       </main>
-    </div>
+    </AppLayout>
   );
 }

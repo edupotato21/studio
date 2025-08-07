@@ -10,3 +10,11 @@ export const CATEGORIES: ExpenseCategory[] = [
   { value: "health", label: "Health", icon: HeartPulse },
   { value: "other", label: "Other", icon: MoreHorizontal },
 ];
+
+export const CURRENCIES = [
+  { value: "USD", label: "USD - US Dollar" },
+  { value: "EUR", label: "EUR - Euro" },
+  { value: "JPY", label: "JPY - Japanese Yen" },
+  { value: "GBP", label: "GBP - British Pound" },
+  { value: "MXN", label: "MXN - Mexican Peso" },
+];
