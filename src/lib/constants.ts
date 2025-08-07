@@ -1,14 +1,15 @@
-import { Car, Home as HomeIcon, ShoppingBag, Utensils, Ticket, HeartPulse, MoreHorizontal } from "lucide-react";
-import type { ExpenseCategory } from "./types";
 
-export const CATEGORIES: ExpenseCategory[] = [
-  { value: "food", label: "Food", icon: Utensils },
-  { value: "transport", label: "Transport", icon: Car },
-  { value: "housing", label: "Housing", icon: HomeIcon },
-  { value: "shopping", label: "Shopping", icon: ShoppingBag },
-  { value: "entertainment", label: "Entertainment", icon: Ticket },
-  { value: "health", label: "Health", icon: HeartPulse },
-  { value: "other", label: "Other", icon: MoreHorizontal },
+import { Car, Home as HomeIcon, ShoppingBag, Utensils, Ticket, HeartPulse, MoreHorizontal } from "lucide-react";
+import type { ExpenseCategory, Translations } from "./types";
+
+export const CATEGORIES = (t: Translations): ExpenseCategory[] => [
+  { value: "food", label: t.categories.food, icon: Utensils },
+  { value: "transport", label: t.categories.transport, icon: Car },
+  { value: "housing", label: t.categories.housing, icon: HomeIcon },
+  { value: "shopping", label: t.categories.shopping, icon: ShoppingBag },
+  { value: "entertainment", label: t.categories.entertainment, icon: Ticket },
+  { value: "health", label: t.categories.health, icon: HeartPulse },
+  { value: "other", label: t.categories.other, icon: MoreHorizontal },
 ];
 
 export const CURRENCIES = [

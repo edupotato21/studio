@@ -1,0 +1,108 @@
+
+{
+  "sidebar": {
+    "home": "Inicio",
+    "settings": "Configuración"
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Administra la configuración de tu aplicación.",
+    "theme": {
+      "label": "Tema",
+      "select": "Seleccionar tema",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Sistema"
+    },
+    "currency": {
+      "label": "Moneda",
+      "select": "Seleccionar moneda"
+    },
+    "language": {
+      "label": "Idioma",
+      "select": "Seleccionar idioma"
+    }
+  },
+  "dashboard": {
+    "totalMonthlyExpense": {
+      "title": "Gasto Total Mensual",
+      "description": "Gastos del mes actual"
+    },
+    "charts": {
+      "byCategory": {
+        "title": "Gastos por Categoría",
+        "description": "Gráfico de barras mostrando gastos por categoría."
+      },
+      "breakdown": {
+        "title": "Desglose por Categoría",
+        "description": "Gráfico circular de la distribución de gastos."
+      }
+    }
+  },
+  "expenses": {
+    "title": "Mis Gastos",
+    "description": "Una lista de tus gastos recientes.",
+    "add": "Añadir Gasto",
+    "edit": "Editar Gasto",
+    "addNew": "Añadir Nuevo Gasto",
+    "filter": {
+      "name": "Filtrar por nombre...",
+      "allCategories": "Todas las Categorías"
+    },
+    "table": {
+      "name": "Nombre",
+      "amount": "Monto",
+      "category": "Categoría",
+      "date": "Fecha",
+      "actions": "Acciones"
+    },
+    "deleteDialog": {
+      "title": "¿Estás seguro?",
+      "description": "Esta acción no se puede deshacer. Esto eliminará permanentemente tu gasto.",
+      "cancel": "Cancelar",
+      "delete": "Eliminar"
+    },
+    "noMatch": "Ningún gasto coincide con tus filtros.",
+    "form": {
+      "name": {
+        "label": "Nombre del Artículo",
+        "placeholder": "ej., Café"
+      },
+      "amount": {
+        "label": "Monto",
+        "placeholder": "0.00"
+      },
+      "category": {
+        "label": "Categoría",
+        "placeholder": "Selecciona una categoría"
+      },
+      "date": {
+        "label": "Fecha",
+        "placeholder": "Elige una fecha"
+      },
+      "cancel": "Cancelar",
+      "save": "Guardar Cambios",
+      "add": "Añadir Gasto"
+    }
+  },
+  "categories": {
+    "food": "Comida",
+    "transport": "Transporte",
+    "housing": "Vivienda",
+    "shopping": "Compras",
+    "entertainment": "Entretenimiento",
+    "health": "Salud",
+    "other": "Otro"
+  },
+  "validation": {
+    "name": {
+      "minLength": "El nombre debe tener al menos 2 caracteres."
+    },
+    "amount": {
+      "positive": "El monto debe ser un número positivo."
+    },
+    "category": {
+      "required": "Por favor, selecciona una categoría."
+    }
+  }
+}

@@ -3,19 +3,14 @@
 
 import { useState, useMemo } from "react";
 import {
-  Car,
-  Home as HomeIcon,
   MoreHorizontal,
   Pencil,
   PlusCircle,
-  ShoppingBag,
   Trash2,
-  Ticket,
-  Utensils,
-  HeartPulse,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell } from "recharts";
+import { es, enUS } from 'date-fns/locale';
 
 import type { Expense } from "@/lib/types";
 import { CATEGORIES } from "@/lib/constants";
@@ -113,7 +108,7 @@ export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>(mockExpenses);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
-  const { settings } = useSettings();
+  const { settings, t } = useSettings();
   const [nameFilter, setNameFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
@@ -156,8 +151,9 @@ export default function HomePage() {
       return acc;
     }, {} as Record<string, number>);
     
+    const localCategories = CATEGORIES(t);
     const chartData = Object.entries(byCategory).map(([category, amount]) => ({
-        name: CATEGORIES.find(c => c.value === category)?.label || 'Other',
+        name: localCategories.find(c => c.value === category)?.label || t.categories.other,
         value: amount
     }));
 
@@ -167,7 +163,7 @@ export default function HomePage() {
       expensesByCategory: byCategory,
       expensesByCategoryChartData: chartData
     };
-  }, [expenses, nameFilter, categoryFilter]);
+  }, [expenses, nameFilter, categoryFilter, t]);
 
   const handleAddClick = () => {
     setEditingExpense(null);
@@ -201,7 +197,7 @@ export default function HomePage() {
   };
   
   const getCategory = (value: string) => {
-    return CATEGORIES.find((c) => c.value === value);
+    return CATEGORIES(t).find((c) => c.value === value);
   }
 
   const formatCurrency = (amount: number) => {
@@ -211,6 +207,12 @@ export default function HomePage() {
     }).format(amount);
   };
 
+  const formatDate = (date: Date) => {
+    return format(date, "PPP", {
+      locale: settings.language === 'es' ? es : enUS
+    });
+  }
+
   return (
     <AppLayout>
       <main className="container mx-auto p-4 md:p-8 space-y-8">
@@ -218,12 +220,12 @@ export default function HomePage() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Monthly Expense</CardTitle>
+              <CardTitle className="text-sm font-medium">{t.dashboard.totalMonthlyExpense.title}</CardTitle>
               <span className="text-muted-foreground">$</span>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{formatCurrency(totalMonthlyExpense)}</div>
-              <p className="text-xs text-muted-foreground">Expenses for the current month</p>
+              <p className="text-xs text-muted-foreground">{t.dashboard.totalMonthlyExpense.description}</p>
             </CardContent>
           </Card>
         </div>
@@ -232,8 +234,8 @@ export default function HomePage() {
         <div className="grid gap-8 md:grid-cols-2">
             <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
                 <CardHeader>
-                    <CardTitle>Expenses by Category</CardTitle>
-                    <CardDescription>Bar chart showing spending per category.</CardDescription>
+                    <CardTitle>{t.dashboard.charts.byCategory.title}</CardTitle>
+                    <CardDescription>{t.dashboard.charts.byCategory.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <ChartContainer config={{}} className="h-[250px] w-full">
@@ -250,8 +252,8 @@ export default function HomePage() {
             </Card>
              <Card className="border-none shadow-lg bg-white/60 dark:bg-black/60 backdrop-blur-sm">
                 <CardHeader>
-                    <CardTitle>Category Breakdown</CardTitle>
-                    <CardDescription>Pie chart of expense distribution.</CardDescription>
+                    <CardTitle>{t.dashboard.charts.breakdown.title}</CardTitle>
+                    <CardDescription>{t.dashboard.charts.breakdown.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <ChartContainer config={{}} className="h-[250px] w-full">
@@ -278,23 +280,23 @@ export default function HomePage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="font-headline text-2xl">
-                My Expenses
+                {t.expenses.title}
               </CardTitle>
               <CardDescription>
-                A list of your recent expenses.
+                {t.expenses.description}
               </CardDescription>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button onClick={handleAddClick} className="flex gap-2">
                   <PlusCircle size={20} />
-                  <span>Add Expense</span>
+                  <span>{t.expenses.add}</span>
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle className="font-headline">
-                    {editingExpense ? "Edit Expense" : "Add New Expense"}
+                    {editingExpense ? t.expenses.edit : t.expenses.addNew}
                   </DialogTitle>
                 </DialogHeader>
                 <ExpenseForm
@@ -308,18 +310,18 @@ export default function HomePage() {
           <CardContent>
             <div className="flex items-center gap-4 mb-4">
               <Input
-                placeholder="Filter by name..."
+                placeholder={t.expenses.filter.name}
                 value={nameFilter}
                 onChange={(e) => setNameFilter(e.target.value)}
                 className="max-w-sm"
               />
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="All Categories" />
+                  <SelectValue placeholder={t.expenses.filter.allCategories} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {CATEGORIES.map((cat) => (
+                  <SelectItem value="all">{t.expenses.filter.allCategories}</SelectItem>
+                  {CATEGORIES(t).map((cat) => (
                     <SelectItem key={cat.value} value={cat.value}>
                       {cat.label}
                     </SelectItem>
@@ -331,11 +333,11 @@ export default function HomePage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t.expenses.table.name}</TableHead>
+                    <TableHead>{t.expenses.table.amount}</TableHead>
+                    <TableHead>{t.expenses.table.category}</TableHead>
+                    <TableHead>{t.expenses.table.date}</TableHead>
+                    <TableHead className="text-right">{t.expenses.table.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -355,7 +357,7 @@ export default function HomePage() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {format(expense.date, "PPP")}
+                          {formatDate(expense.date)}
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
@@ -375,19 +377,18 @@ export default function HomePage() {
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                  Are you sure?
+                                  {t.expenses.deleteDialog.title}
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  This action cannot be undone. This will
-                                  permanently delete your expense.
+                                  {t.expenses.deleteDialog.description}
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>{t.expenses.deleteDialog.cancel}</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => handleDelete(expense.id)}
                                 >
-                                  Delete
+                                  {t.expenses.deleteDialog.delete}
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
@@ -400,7 +401,7 @@ export default function HomePage() {
               </Table>
             ) : (
               <div className="text-center py-16">
-                <p className="text-muted-foreground mb-4">No expenses match your filters.</p>
+                <p className="text-muted-foreground mb-4">{t.expenses.noMatch}</p>
               </div>
             )}
           </CardContent>

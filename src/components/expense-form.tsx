@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +33,8 @@ import {
 import { CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { Expense } from "@/lib/types";
+import { useSettings } from "@/contexts/settings-context";
+import { es, enUS } from 'date-fns/locale';
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -53,6 +56,7 @@ export function ExpenseForm({
   expense,
   onCancel,
 }: ExpenseFormProps) {
+  const { settings, t } = useSettings();
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,6 +66,18 @@ export function ExpenseForm({
       date: expense?.date || new Date(),
     },
   });
+  
+  const formTranslations = t.expenses.form;
+  const validationMessages = t.validation;
+
+  const dynamicFormSchema = z.object({
+      name: z.string().min(2, validationMessages.name.minLength),
+      amount: z.coerce.number().positive(validationMessages.amount.positive),
+      category: z.string().min(1, validationMessages.category.required),
+      date: z.date(),
+  });
+  
+  form.resolver = zodResolver(dynamicFormSchema);
 
   return (
     <Form {...form}>
@@ -71,9 +87,9 @@ export function ExpenseForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Item Name</FormLabel>
+              <FormLabel>{formTranslations.name.label}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Coffee" {...field} />
+                <Input placeholder={formTranslations.name.placeholder} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -85,9 +101,9 @@ export function ExpenseForm({
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Amount</FormLabel>
+                <FormLabel>{formTranslations.amount.label}</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0.00" {...field} />
+                  <Input type="number" placeholder={formTranslations.amount.placeholder} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -98,18 +114,18 @@ export function ExpenseForm({
             name="category"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category</FormLabel>
+                <FormLabel>{formTranslations.category.label}</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
+                      <SelectValue placeholder={formTranslations.category.placeholder} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {CATEGORIES.map((cat) => (
+                    {CATEGORIES(t).map((cat) => (
                       <SelectItem key={cat.value} value={cat.value}>
                         <div className="flex items-center gap-2">
                           <cat.icon className="h-4 w-4" />
@@ -129,7 +145,7 @@ export function ExpenseForm({
           name="date"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date</FormLabel>
+              <FormLabel>{formTranslations.date.label}</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -142,9 +158,11 @@ export function ExpenseForm({
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       {field.value ? (
-                        format(field.value, "PPP")
+                        format(field.value, "PPP", {
+                          locale: settings.language === 'es' ? es : enUS
+                        })
                       ) : (
-                        <span>Pick a date</span>
+                        <span>{formTranslations.date.placeholder}</span>
                       )}
                     </Button>
                   </FormControl>
@@ -155,6 +173,7 @@ export function ExpenseForm({
                     selected={field.value}
                     onSelect={field.onChange}
                     initialFocus
+                    locale={settings.language === 'es' ? es : enUS}
                   />
                 </PopoverContent>
               </Popover>
@@ -164,10 +183,10 @@ export function ExpenseForm({
         />
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {formTranslations.cancel}
           </Button>
           <Button type="submit">
-            {expense ? "Save Changes" : "Add Expense"}
+            {expense ? formTranslations.save : formTranslations.add}
           </Button>
         </div>
       </form>

@@ -1,0 +1,108 @@
+
+{
+  "sidebar": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your application settings.",
+    "theme": {
+      "label": "Theme",
+      "select": "Select theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "currency": {
+      "label": "Currency",
+      "select": "Select currency"
+    },
+    "language": {
+      "label": "Language",
+      "select": "Select language"
+    }
+  },
+  "dashboard": {
+    "totalMonthlyExpense": {
+      "title": "Total Monthly Expense",
+      "description": "Expenses for the current month"
+    },
+    "charts": {
+      "byCategory": {
+        "title": "Expenses by Category",
+        "description": "Bar chart showing spending per category."
+      },
+      "breakdown": {
+        "title": "Category Breakdown",
+        "description": "Pie chart of expense distribution."
+      }
+    }
+  },
+  "expenses": {
+    "title": "My Expenses",
+    "description": "A list of your recent expenses.",
+    "add": "Add Expense",
+    "edit": "Edit Expense",
+    "addNew": "Add New Expense",
+    "filter": {
+      "name": "Filter by name...",
+      "allCategories": "All Categories"
+    },
+    "table": {
+      "name": "Name",
+      "amount": "Amount",
+      "category": "Category",
+      "date": "Date",
+      "actions": "Actions"
+    },
+    "deleteDialog": {
+      "title": "Are you sure?",
+      "description": "This action cannot be undone. This will permanently delete your expense.",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    },
+    "noMatch": "No expenses match your filters.",
+    "form": {
+      "name": {
+        "label": "Item Name",
+        "placeholder": "e.g., Coffee"
+      },
+      "amount": {
+        "label": "Amount",
+        "placeholder": "0.00"
+      },
+      "category": {
+        "label": "Category",
+        "placeholder": "Select a category"
+      },
+      "date": {
+        "label": "Date",
+        "placeholder": "Pick a date"
+      },
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "add": "Add Expense"
+    }
+  },
+  "categories": {
+    "food": "Food",
+    "transport": "Transport",
+    "housing": "Housing",
+    "shopping": "Shopping",
+    "entertainment": "Entertainment",
+    "health": "Health",
+    "other": "Other"
+  },
+  "validation": {
+    "name": {
+      "minLength": "Name must be at least 2 characters."
+    },
+    "amount": {
+      "positive": "Amount must be a positive number."
+    },
+    "category": {
+      "required": "Please select a category."
+    }
+  }
+}

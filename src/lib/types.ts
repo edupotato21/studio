@@ -1,4 +1,8 @@
+
 import type { LucideIcon } from 'lucide-react';
+import type en from '@/locales/en.json';
+
+export type Translations = typeof en;
 
 export type ExpenseCategory = {
   value: string;
