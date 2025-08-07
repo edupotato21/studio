@@ -21,40 +21,38 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen w-full bg-background font-body text-foreground">
-        <Sidebar>
-          <SidebarContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <Link href="/" legacyBehavior passHref>
-                  <SidebarMenuButton
-                    isActive={pathname === "/"}
-                    tooltip={{ children: "Home" }}
-                  >
-                    <Home />
-                    <span>Home</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <Link href="/settings" legacyBehavior passHref>
-                  <SidebarMenuButton
-                    isActive={pathname === "/settings"}
-                    tooltip={{ children: "Settings" }}
-                  >
-                    <Settings />
-                    <span>Settings</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarContent>
-        </Sidebar>
-        <SidebarInset>
-          <Header />
-          {children}
-        </SidebarInset>
-      </div>
+      <Sidebar>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Link href="/" legacyBehavior passHref>
+                <SidebarMenuButton
+                  isActive={pathname === "/"}
+                  tooltip={{ children: "Home" }}
+                >
+                  <Home />
+                  <span>Home</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <Link href="/settings" legacyBehavior passHref>
+                <SidebarMenuButton
+                  isActive={pathname === "/settings"}
+                  tooltip={{ children: "Settings" }}
+                >
+                  <Settings />
+                  <span>Settings</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <Header />
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   );
 }
