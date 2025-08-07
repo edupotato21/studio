@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -25,26 +26,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/" legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={pathname === "/"}
-                  tooltip={{ children: "Home" }}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/"}
+                tooltip={{ children: "Home" }}
+              >
+                <Link href="/">
                   <Home />
                   <span>Home</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <Link href="/settings" legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={pathname === "/settings"}
-                  tooltip={{ children: "Settings" }}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/settings"}
+                tooltip={{ children: "Settings" }}
+              >
+                <Link href="/settings">
                   <Settings />
                   <span>Settings</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
